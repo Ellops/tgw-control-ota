@@ -1,0 +1,16 @@
+[package]
+name = "tgw-hub"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Async Tokio bidirectional TGW2 control hub, automation rules engine, Home Assistant discovery, and OTA rollout orchestrator"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1" }
+tgw2-proto = { path = "../tgw2-proto" }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "sync", "time", "macros"] }
+
+[lints]
+workspace = true

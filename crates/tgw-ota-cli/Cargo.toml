@@ -1,0 +1,19 @@
+[package]
+name = "tgw-ota-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Ed25519 OTA signing CLI, Home Assistant discovery exporter, and end-to-end attack/rollback simulator"
+
+[dependencies]
+ed25519-dalek = { version = "2", default-features = false }
+getrandom = "0.2"
+serde_json = "1"
+tgw-hub = { path = "../tgw-hub" }
+tgw-ota-core = { path = "../tgw-ota-core" }
+tgw2-proto = { path = "../tgw2-proto" }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "sync", "time", "macros"] }
+
+[lints]
+workspace = true
