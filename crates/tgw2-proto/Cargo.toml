@@ -1,0 +1,10 @@
+[package]
+name = "tgw2-proto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Zero-allocation #![no_std] TGW1/TGW2 binary wire protocol, SHA-256, HMAC-SHA256, TLV channels, and OTA frames"
+
+[lints]
+workspace = true
