@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust-workspace:
+    name: Format, Clippy, Tests & Live Simulator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Run unit & integration tests
+        run: cargo test --workspace
+      - name: Check #![no_std] core crates build cleanly
+        run: |
+          cargo check -p tgw2-proto
+          cargo check -p tgw-ota-core
+      - name: Run end-to-end TGW2 control & Ed25519 A/B OTA simulator
+        run: cargo run -p tgw-ota-cli -- simulate
