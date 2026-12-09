@@ -1,0 +1,14 @@
+[package]
+name = "tgw-ota-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Zero-alloc #![no_std] Ed25519-signed A/B flash OTA engine with anti-rollback and watchdog recovery"
+
+[dependencies]
+ed25519-dalek = { version = "2", default-features = false }
+tgw2-proto = { path = "../tgw2-proto" }
+
+[lints]
+workspace = true
