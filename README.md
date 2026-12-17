@@ -43,6 +43,8 @@ cargo run -p tgw-ota-cli -- simulate
 
 # Generate Ed25519 firmware signing keys & sign an image
 cargo run -p tgw-ota-cli -- keygen
+# Write a TGWPKG01 package (signed OtaOffer frame + image) that telemetry-gateway relays to a device
+cargo run -p tgw-ota-cli -- sign --key <signing-key-hex> --version 2 --hw-rev 1 --image firmware.bin --out firmware-v2.tgwpkg
 cargo run -p tgw-ota-cli -- ha-discovery --uid 0x32000001 --name "Living Room"
 ```
 

@@ -57,7 +57,7 @@ fn print_help() {
          \n\
          SUBCOMMANDS:\n\
          \tkeygen\n\
-         \tsign --key <64-hex> --version <u32> --hw-rev <u16> --image <path>\n\
+         \tsign --key <64-hex> --version <u32> --hw-rev <u16> --image <path> [--out <package>]\n\
          \tha-discovery [--uid <hex>] [--name <label>]\n\
          \tsimulate\n\
          \t-h, --help"
@@ -79,6 +79,7 @@ fn cmd_sign(args: &[String]) -> Result<(), String> {
     let mut version: Option<u32> = None;
     let mut hw_rev: u16 = 1;
     let mut image_path: Option<String> = None;
+    let mut out_path: Option<String> = None;
 
     let mut i = 0;
     while i < args.len() {
@@ -107,6 +108,10 @@ fn cmd_sign(args: &[String]) -> Result<(), String> {
                 i += 1;
                 image_path = args.get(i).cloned();
             }
+            "--out" => {
+                i += 1;
+                out_path = args.get(i).cloned();
+            }
             other => return Err(format!("unknown arg: {other}")),
         }
         i += 1;
@@ -129,7 +134,33 @@ fn cmd_sign(args: &[String]) -> Result<(), String> {
     println!("sha256={}", to_hex(&offer.sha256));
     println!("ed25519_sig={}", to_hex(&offer.ed25519_sig));
     println!("manifest_112b_hex={}", to_hex(&buf));
+
+    if let Some(out) = out_path {
+        let package = build_ota_package(&offer, &fw)?;
+        fs::write(&out, &package).map_err(|e| format!("failed writing {out}: {e}"))?;
+        println!("package={out} ({} bytes)", package.len());
+    }
     Ok(())
+}
+
+/// Magic bytes that start an OTA package for `POST /api/devices/{pid}/ota` on the gateway.
+const OTA_PACKAGE_MAGIC: [u8; 8] = *b"TGWPKG01";
+
+/// Builds an OTA package: `TGWPKG01 || OtaOffer frame (137 B) || firmware image`.
+///
+/// The gateway relays the offer and the image in chunks; the node verifies the Ed25519
+/// signature and the SHA-256, so the package needs no other protection.
+fn build_ota_package(offer: &tgw2_proto::OtaOfferPayload, fw: &[u8]) -> Result<Vec<u8>, String> {
+    let frame = Frame::ota_offer(0, 1, 0, *offer);
+    let mut header = vec![0u8; frame.wire_len()];
+    let len = frame
+        .encode_to_slice(&mut header)
+        .map_err(|e| format!("encode error: {e}"))?;
+    let mut package = Vec::with_capacity(OTA_PACKAGE_MAGIC.len() + len + fw.len());
+    package.extend_from_slice(&OTA_PACKAGE_MAGIC);
+    package.extend_from_slice(&header[..len]);
+    package.extend_from_slice(fw);
+    Ok(package)
 }
 
 fn cmd_ha_discovery(args: &[String]) -> Result<(), String> {
