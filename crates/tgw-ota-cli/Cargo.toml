@@ -7,7 +7,7 @@ authors.workspace = true
 description = "Ed25519 OTA signing CLI, Home Assistant discovery exporter, and end-to-end attack/rollback simulator"
 
 [dependencies]
-ed25519-dalek = { version = "2", default-features = false }
+ed25519-dalek = { version = "3", default-features = false }
 getrandom = "0.2"
 serde_json = "1"
 tgw-hub = { path = "../tgw-hub" }
